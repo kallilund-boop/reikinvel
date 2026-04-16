@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CNC Reiknivélar</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-title">CNC Verkfæri</div>
+        <div class="brand-sub">Reiknivélar og banki</div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-tab="conditions">Skurðarskilyrði</button>
+        <button class="nav-btn" data-tab="drill">Boratöflur</button>
+        <button class="nav-btn" data-tab="rpm">Snúningshraði</button>
+        <button class="nav-btn" data-tab="feed">Fæðingarhraði</button>
+        <button class="nav-btn" data-tab="ra">Yfirborðsra</button>
+        <button class="nav-btn" data-tab="converter">Tommur ↔ mm</button>
+        <button class="nav-btn" data-tab="thread">Tommu gengi í mm</button>
+        <button class="nav-btn" data-tab="materials">Efnisstýring</button>
+        <button class="nav-btn" data-tab="experience">Reynslubanki</button>
+        <button class="nav-btn" data-tab="calculator">Reiknivél</button>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <section class="tab active" id="conditions">
+        <div class="panel">
+          <h1>Skurðarskilyrði</h1>
+          <div class="row">
+            <label>Ferli
+              <select id="condProcess">
+                <option value="lathe">Rennibekkur</option>
+                <option value="mill">Fræsivél</option>
+                <option value="drill">Borun</option>
+              </select>
+            </label>
+            <label>Efni
+              <select id="condMaterial"></select>
+            </label>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Heiti</th>
+                  <th>Vc (m/min)</th>
+                  <th>f / fz</th>
+                  <th>ap (mm)</th>
+                </tr>
+              </thead>
+              <tbody id="conditionsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab" id="drill">
+        <div class="panel">
+          <h1>Boratöflur</h1>
+          <div class="row">
+            <label>Efni
+              <select id="drillMaterial"></select>
+            </label>
+            <label>Þvermál D (mm)
+              <input id="drillDiameter" type="text" placeholder="t.d. 10 eða 10,5" />
+            </label>
+            <label>Feed factor
+              <input id="drillFeedFactor" type="text" placeholder="t.d. 0,12" />
+            </label>
+          </div>
+          <div class="result-grid">
+            <div class="result-card"><div class="result-label">RPM</div><div class="result-value" id="drillRpmResult">—</div></div>
+            <div class="result-card"><div class="result-label">Feed mm/min</div><div class="result-value" id="drillFeedResult">—</div></div>
+          </div>
+          <button class="primary-btn" id="calcDrillBtn">Reikna borun</button>
+          <h2>Algeng boratölugildi</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>D (mm)</th>
+                  <th>RPM</th>
+                  <th>Feed</th>
+                </tr>
+              </thead>
+              <tbody id="drillTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab" id="rpm">
+        <div class="panel">
+          <h1>Snúningshraði</h1>
+          <div class="row">
+            <label>Vc (m/min)
+              <input id="rpmVc" type="text" />
+            </label>
+            <label>D (mm)
+              <input id="rpmDiameter" type="text" />
+            </label>
+          </div>
+          <button class="primary-btn" id="calcRpmBtn">Reikna RPM</button>
+          <div class="big-result" id="rpmResult">Sláðu inn gildi.</div>
+        </div>
+      </section>
+
+      <section class="tab" id="feed">
+        <div class="panel">
+          <h1>Fæðingarhraði</h1>
+          <div class="row">
+            <label>fz (mm/tönn)
+              <input id="feedFz" type="text" />
+            </label>
+            <label>Tennur z
+              <input id="feedZ" type="text" />
+            </label>
+            <label>RPM
+              <input id="feedRpm" type="text" />
+            </label>
+          </div>
+          <button class="primary-btn" id="calcFeedBtn">Reikna feed</button>
+          <div class="big-result" id="feedResult">Sláðu inn gildi.</div>
+        </div>
+      </section>
+
+      <section class="tab" id="ra">
+        <div class="panel">
+          <h1>Yfirborðsra</h1>
+          <div class="row">
+            <label>Feed f (mm/sn)
+              <input id="raFeed" type="text" />
+            </label>
+            <label>Nefradíus r (mm)
+              <input id="raRadius" type="text" />
+            </label>
+          </div>
+          <button class="primary-btn" id="calcRaBtn">Reikna Ra</button>
+          <div class="big-result" id="raResult">Sláðu inn gildi.</div>
+          <h2>Viðmiðunartafla</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>f</th><th>r</th><th>Ra</th><th>Mat</th></tr></thead>
+              <tbody id="raTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab" id="converter">
+        <div class="panel">
+          <h1>Tommur ↔ mm</h1>
+          <div class="row">
+            <label>Tommur
+              <input id="inchInput" type="text" placeholder="1/2, 3/8, 1 1/4 eða 0.5" />
+            </label>
+            <label>mm
+              <input id="mmInput" type="text" placeholder="12.7" />
+            </label>
+          </div>
+          <div class="row">
+            <button class="primary-btn" id="calcInToMm">Tommur í mm</button>
+            <button class="secondary-btn" id="calcMmToIn">mm í tommur</button>
+          </div>
+          <div class="result-grid">
+            <div class="result-card"><div class="result-label">Niðurstaða</div><div class="result-value" id="converterResult">—</div></div>
+            <div class="result-card"><div class="result-label">Nálgað brot</div><div class="result-value" id="fractionResult">—</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab" id="thread">
+        <div class="panel">
+          <h1>Tommu gengi í mm</h1>
+          <div class="row">
+            <label>TPI (threads per inch)
+              <input id="tpiInput" type="text" placeholder="t.d. 11" />
+            </label>
+          </div>
+          <button class="primary-btn" id="calcTpiBtn">Reikna gengi</button>
+          <div class="result-grid">
+            <div class="result-card"><div class="result-label">Pitch (in)</div><div class="result-value" id="pitchInResult">—</div></div>
+            <div class="result-card"><div class="result-label">Pitch (mm)</div><div class="result-value" id="pitchMmResult">—</div></div>
+            <div class="result-card"><div class="result-label">H hæð (mm)</div><div class="result-value" id="threadHResult">—</div></div>
+            <div class="result-card"><div class="result-label">Gengdýpt (mm)</div><div class="result-value" id="threadDepthResult">—</div></div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>TPI</th><th>Pitch in</th><th>Pitch mm</th><th>Dýpt mm</th></tr></thead>
+              <tbody id="threadTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab" id="materials">
+        <div class="panel">
+          <h1>Efnisstýring</h1>
+          <div class="row row-wrap">
+            <label>Heiti
+              <input id="matName" type="text" />
+            </label>
+            <label>Vc rennibekkur
+              <input id="matLatheVc" type="text" />
+            </label>
+            <label>f rennibekkur
+              <input id="matLatheF" type="text" />
+            </label>
+            <label>ap rennibekkur
+              <input id="matLatheAp" type="text" />
+            </label>
+            <label>Vc fræsivél
+              <input id="matMillVc" type="text" />
+            </label>
+            <label>fz fræsivél
+              <input id="matMillFz" type="text" />
+            </label>
+            <label>ap fræsivél
+              <input id="matMillAp" type="text" />
+            </label>
+            <label>Vc borun
+              <input id="matDrillVc" type="text" />
+            </label>
+            <label>feed factor borun
+              <input id="matDrillFeedFactor" type="text" />
+            </label>
+          </div>
+          <div class="row">
+            <button class="primary-btn" id="addMaterialBtn">Bæta við / uppfæra efni</button>
+            <button class="secondary-btn" id="resetMaterialsBtn">Endurstilla sjálfgefið</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Efni</th><th>Lathe Vc</th><th>Mill Vc</th><th>Drill Vc</th><th>Aðgerðir</th>
+                </tr>
+              </thead>
+              <tbody id="materialsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab" id="experience">
+        <div class="panel">
+          <h1>Reynslubanki</h1>
+          <div class="row single-col">
+            <label>Titill
+              <input id="expTitle" type="text" />
+            </label>
+            <label>Texti
+              <textarea id="expText" rows="7"></textarea>
+            </label>
+          </div>
+          <div class="row">
+            <button class="primary-btn" id="addExperienceBtn">Bæta við færslu</button>
+            <button class="secondary-btn" id="clearExperienceInputsBtn">Hreinsa reiti</button>
+          </div>
+          <div id="experienceList" class="experience-list"></div>
+        </div>
+      </section>
+
+      <section class="tab" id="calculator">
+        <div class="panel">
+          <h1>Reiknivél</h1>
+          <div class="calculator-wrap">
+            <div class="calculator-card">
+              <div class="calculator-display" id="calcDisplay">0</div>
+              <div class="calculator-buttons">
+                <button class="calc-btn" data-calc="clear">C</button>
+                <button class="calc-btn" data-calc="back">⌫</button>
+                <button class="calc-btn" data-calc="%">%</button>
+                <button class="calc-btn operator" data-calc="/">÷</button>
+
+                <button class="calc-btn" data-calc="7">7</button>
+                <button class="calc-btn" data-calc="8">8</button>
+                <button class="calc-btn" data-calc="9">9</button>
+                <button class="calc-btn operator" data-calc="*">×</button>
+
+                <button class="calc-btn" data-calc="4">4</button>
+                <button class="calc-btn" data-calc="5">5</button>
+                <button class="calc-btn" data-calc="6">6</button>
+                <button class="calc-btn operator" data-calc="-">−</button>
+
+                <button class="calc-btn" data-calc="1">1</button>
+                <button class="calc-btn" data-calc="2">2</button>
+                <button class="calc-btn" data-calc="3">3</button>
+                <button class="calc-btn operator" data-calc="+">+</button>
+
+                <button class="calc-btn double" data-calc="0">0</button>
+                <button class="calc-btn" data-calc=".">.</button>
+                <button class="calc-btn equals" data-calc="=">=</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
